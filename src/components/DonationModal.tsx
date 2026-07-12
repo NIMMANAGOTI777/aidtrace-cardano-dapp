@@ -46,6 +46,11 @@ export default function DonationModal({ campaignId, campaignTitle, ngoName, onCl
       setModalError('Please enter a valid amount.');
       return;
     }
+    const validation = cardanoService.validatePreprodNetwork(wallet);
+    if (!validation.valid) {
+      setModalError(validation.error || 'Wrong network! Please switch your wallet network to Preprod.');
+      return;
+    }
     setModalError(null);
     setStep(3); // Go to review
   };
@@ -71,7 +76,7 @@ export default function DonationModal({ campaignId, campaignTitle, ngoName, onCl
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/20 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl bg-white rounded-2xl shadow-xl border border-outline-variant/30 overflow-hidden relative">
+      <div className="w-full max-w-xl bg-white rounded-2xl shadow-xl border border-outline-variant/30 overflow-y-auto max-h-[90vh] relative">
         
         {/* Close Button */}
         {!isSubmitting && step !== 4 && (
@@ -108,7 +113,7 @@ export default function DonationModal({ campaignId, campaignTitle, ngoName, onCl
 
         {/* STEP 1: Select Amount */}
         {step === 1 && (
-          <section className="p-8">
+          <section className="p-5 sm:p-8">
             <div className="mb-6">
               <span className="text-[10px] font-bold text-secondary uppercase tracking-wider font-label-mono">Campaign: {ngoName}</span>
               <h2 className="font-headline-md text-xl text-on-surface font-bold mt-1 mb-2 line-clamp-1">{campaignTitle}</h2>
@@ -180,7 +185,7 @@ export default function DonationModal({ campaignId, campaignTitle, ngoName, onCl
 
         {/* STEP 2: Connect Wallet */}
         {step === 2 && (
-          <section className="p-8">
+          <section className="p-5 sm:p-8">
             <div className="mb-6">
               <h2 className="font-headline-md text-xl text-on-surface font-bold mb-1">Connect Cardano Wallet</h2>
               <p className="text-on-surface-variant text-xs">Choose your preferred secure wallet to authorize the donation.</p>
@@ -225,7 +230,7 @@ export default function DonationModal({ campaignId, campaignTitle, ngoName, onCl
 
         {/* STEP 3: Review & Process */}
         {step === 3 && (
-          <section className="p-8">
+          <section className="p-5 sm:p-8">
             {isSubmitting ? (
               <div className="text-center py-10">
                 <div className="relative w-16 h-16 mx-auto mb-6 flex items-center justify-center">
@@ -285,9 +290,23 @@ export default function DonationModal({ campaignId, campaignTitle, ngoName, onCl
                   </p>
                 </div>
 
+                 {!wallet?.isValidNetwork && !wallet?.isMock && (
+                  <div className="mb-6 flex items-center gap-2.5 rounded-xl bg-orange-50 p-3.5 border border-orange-250/30 text-xs text-orange-900">
+                    <span className="material-symbols-outlined text-[16px] text-orange-600">error</span>
+                    <span>
+                      Wrong network! Connected to <strong>{wallet?.networkMagic === 2 ? 'Preview' : 'Mainnet'}</strong>. Please switch your Lace wallet network settings to <strong>Preprod</strong>.
+                    </span>
+                  </div>
+                )}
+
                 <button
+                  disabled={!wallet?.isValidNetwork && !wallet?.isMock}
                   onClick={handleConfirmDonation}
-                  className="w-full py-4 bg-primary hover:bg-primary-container text-white font-bold rounded-lg shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                  className={`w-full py-4 font-bold rounded-lg shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer ${
+                    (!wallet?.isValidNetwork && !wallet?.isMock)
+                      ? 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none'
+                      : 'bg-primary hover:bg-primary-container text-white'
+                  }`}
                 >
                   Confirm & Donate
                 </button>
@@ -298,7 +317,7 @@ export default function DonationModal({ campaignId, campaignTitle, ngoName, onCl
 
         {/* STEP 4: Success Screen */}
         {step === 4 && (
-          <section className="p-8 text-center">
+          <section className="p-5 sm:p-8 text-center">
             <div className="mb-6 flex justify-center">
               <div className="w-20 h-20 bg-primary-fixed/50 rounded-full flex items-center justify-center text-primary shadow-lg border border-primary-fixed">
                 <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'wght' 700" }}>

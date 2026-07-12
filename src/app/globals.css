@@ -49,6 +49,11 @@
   --font-display-lg: "Inter", sans-serif;
   --font-display-lg-mobile: "Inter", sans-serif;
   --font-data-metric: "Inter", sans-serif;
+
+  /* Custom spacing tokens */
+  --spacing-margin-mobile: 16px;
+  --spacing-margin-desktop: 40px;
+  --spacing-gutter: 24px;
 }
 
 :root {

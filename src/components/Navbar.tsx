@@ -19,6 +19,7 @@ export default function Navbar() {
 
   const [showWalletModal, setShowWalletModal] = useState(false);
   const [connectingWalletName, setConnectingWalletName] = useState<string | null>(null);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   const walletsList = cardanoService.getAvailableWallets();
 
@@ -39,7 +40,7 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full bg-surface/80 backdrop-blur-md border-b border-outline-variant/30 shadow-sm">
-        <div className="flex justify-between items-center w-full px-margin-desktop max-w-[1280px] mx-auto h-20">
+        <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop max-w-[1280px] mx-auto h-20">
           
           {/* Logo Section */}
           <Link href="/" className="flex flex-col group">
@@ -110,9 +111,9 @@ export default function Navbar() {
           </nav>
 
           {/* Right Action Side: Wallet & Role Switcher */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4">
             {/* Quick Demo Switcher */}
-            <div className="flex items-center rounded-xl bg-surface-container-low p-1 border border-outline-variant/30">
+            <div className="hidden sm:flex items-center rounded-xl bg-surface-container-low p-1 border border-outline-variant/30">
               <button
                 onClick={() => switchUserRole('donor')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 ${
@@ -137,20 +138,34 @@ export default function Navbar() {
 
             {/* Cardano Wallet Connection Widget */}
             {wallet?.connected ? (
-              <div className="relative flex items-center gap-2.5 rounded-xl border border-primary-fixed/50 bg-primary-fixed/20 px-3.5 py-2 pl-3 shadow-sm">
-                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+              <div className={`relative flex items-center gap-2.5 rounded-xl border px-3.5 py-2 pl-3 shadow-sm transition-all duration-200 ${
+                wallet.isValidNetwork
+                  ? 'border-primary-fixed/50 bg-primary-fixed/20'
+                  : 'border-orange-300 bg-orange-50/50'
+              }`}>
+                <div className={`w-2 h-2 rounded-full animate-pulse ${
+                  wallet.isValidNetwork ? 'bg-primary' : 'bg-orange-500'
+                }`} />
                 <div className="flex flex-col text-left">
-                  <span className="text-[9px] font-bold text-primary font-label-mono uppercase tracking-wider leading-none">
-                    {wallet.walletName.split(' ')[0]}
+                  <span className={`text-[9px] font-bold font-label-mono uppercase tracking-wider leading-none ${
+                    wallet.isValidNetwork ? 'text-primary' : 'text-orange-850'
+                  }`}>
+                    {wallet.walletName.split(' ')[0]} {wallet.isValidNetwork ? 'Preprod' : 'Wrong Net'}
                   </span>
-                  <span className="text-xs font-bold text-primary mt-0.5 font-label-mono">
+                  <span className={`text-xs font-bold mt-0.5 font-label-mono ${
+                    wallet.isValidNetwork ? 'text-primary' : 'text-orange-950'
+                  }`}>
                     {wallet.balanceAda.toLocaleString()} ADA
                   </span>
                 </div>
                 <button
                   onClick={disconnectCardanoWallet}
                   title="Disconnect Wallet"
-                  className="ml-2 hover:bg-primary-fixed/30 p-1 rounded-md text-primary transition-colors"
+                  className={`ml-2 p-1 rounded-md transition-colors ${
+                    wallet.isValidNetwork
+                      ? 'hover:bg-primary-fixed/30 text-primary'
+                      : 'hover:bg-orange-100 text-orange-800'
+                  }`}
                 >
                   <span className="material-symbols-outlined text-[16px]">logout</span>
                 </button>
@@ -158,20 +173,113 @@ export default function Navbar() {
             ) : (
               <button
                 onClick={() => setShowWalletModal(true)}
-                className="px-6 py-2 bg-primary text-on-primary rounded-lg font-bold hover:bg-primary-container transition-all scale-95 hover:scale-100 active:scale-95 flex items-center gap-2 shadow-md cursor-pointer"
+                className="px-4 py-2 sm:px-6 bg-primary text-on-primary rounded-lg font-bold hover:bg-primary-container transition-all scale-95 hover:scale-100 active:scale-95 flex items-center gap-1.5 shadow-md cursor-pointer text-xs sm:text-sm"
               >
-                <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                <span className="material-symbols-outlined text-[16px] sm:text-[18px]">account_balance_wallet</span>
                 Connect Wallet
               </button>
             )}
+
+            {/* Hamburger Button for Mobile */}
+            <button
+              onClick={() => setShowMobileMenu(!showMobileMenu)}
+              className="flex md:hidden p-2 rounded-lg hover:bg-surface-container-high text-on-surface cursor-pointer"
+            >
+              <span className="material-symbols-outlined">{showMobileMenu ? 'close' : 'menu'}</span>
+            </button>
           </div>
         </div>
       </header>
 
+      {/* Mobile Navigation Drawer */}
+      {showMobileMenu && (
+        <div className="md:hidden fixed inset-x-0 top-20 z-40 bg-surface border-b border-outline-variant/30 shadow-lg p-6 space-y-4">
+          {/* Quick Demo Switcher for small screen sizes */}
+          <div className="flex sm:hidden items-center justify-between p-2 rounded-xl bg-surface-container-low border border-outline-variant/30">
+            <span className="text-xs font-bold text-on-surface-variant pl-2">View Role:</span>
+            <div className="flex items-center bg-white rounded-lg p-0.5 border border-outline-variant/20">
+              <button
+                onClick={() => { switchUserRole('donor'); setShowMobileMenu(false); }}
+                className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
+                  currentUser?.role === 'donor'
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-on-surface-variant'
+                }`}
+              >
+                Donor
+              </button>
+              <button
+                onClick={() => { switchUserRole('ngo'); setShowMobileMenu(false); }}
+                className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
+                  currentUser?.role === 'ngo'
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-on-surface-variant'
+                }`}
+              >
+                NGO
+              </button>
+            </div>
+          </div>
+
+          <nav className="flex flex-col space-y-3">
+            <Link
+              href="/"
+              onClick={() => setShowMobileMenu(false)}
+              className={`font-label-mono text-label-mono py-2 border-b border-outline-variant/10 ${
+                pathname === '/' ? 'text-primary font-bold' : 'text-on-surface-variant'
+              }`}
+            >
+              Home
+            </Link>
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setShowMobileMenu(false)}
+                  className={`font-label-mono text-label-mono py-2 border-b border-outline-variant/10 ${
+                    isActive ? 'text-primary font-bold' : 'text-on-surface-variant'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+
+            {/* NGO Nav Links */}
+            {currentUser?.role === 'ngo' && (
+              <Link
+                href="/ngo"
+                onClick={() => setShowMobileMenu(false)}
+                className={`font-label-mono text-label-mono py-2 border-b border-outline-variant/10 ${
+                  pathname.startsWith('/ngo') ? 'text-primary font-bold' : 'text-on-surface-variant'
+                }`}
+              >
+                NGO Dashboard
+              </Link>
+            )}
+
+            {/* Donor Nav Links */}
+            {currentUser?.role === 'donor' && (
+              <Link
+                href="/donor"
+                onClick={() => setShowMobileMenu(false)}
+                className={`font-label-mono text-label-mono py-2 border-b border-outline-variant/10 ${
+                  pathname === '/donor' ? 'text-primary font-bold' : 'text-on-surface-variant'
+                }`}
+              >
+                My Donations
+              </Link>
+            )}
+          </nav>
+        </div>
+      )}
+
       {/* Wallet Connection Modal */}
       {showWalletModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/20 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl border border-outline-variant/35 relative">
+          <div className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl border border-outline-variant/35 overflow-y-auto max-h-[90vh] relative">
             <button
               onClick={() => setShowWalletModal(false)}
               className="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface font-bold text-lg cursor-pointer"

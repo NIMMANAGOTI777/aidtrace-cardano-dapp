@@ -191,17 +191,17 @@ export default function NgoDashboard() {
         <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-20">
           
           {/* Dashboard Header Banner */}
-          <header className="h-20 flex items-center justify-between px-margin-desktop sticky top-0 bg-background/90 backdrop-blur-md border-b border-outline-variant/30 z-10">
-            <div className="flex items-center gap-4">
-              <h1 className="text-xl font-black text-primary font-sans capitalize">{activeTab} Manager</h1>
-              <span className="bg-tertiary-fixed text-on-tertiary-fixed px-3 py-1 rounded-full font-label-mono text-[9px] uppercase tracking-widest border border-tertiary-container/20">
+          <header className="h-20 flex items-center justify-between px-margin-mobile md:px-margin-desktop sticky top-0 bg-background/90 backdrop-blur-md border-b border-outline-variant/30 z-10">
+            <div className="flex items-center gap-2 sm:gap-4">
+              <h1 className="text-lg sm:text-xl font-black text-primary font-sans capitalize">{activeTab}</h1>
+              <span className="hidden sm:inline-block bg-tertiary-fixed text-on-tertiary-fixed px-3 py-1 rounded-full font-label-mono text-[9px] uppercase tracking-widest border border-tertiary-container/20">
                 Active Cycle
               </span>
             </div>
             <div className="flex items-center gap-4">
               <Link
                 href="/ngo/add-expense"
-                className="bg-secondary-container text-on-secondary-container px-5 py-2 rounded-xl font-bold flex items-center gap-2 hover:brightness-105 active:scale-95 transition-all shadow-md text-xs"
+                className="bg-secondary-container text-on-secondary-container px-4 py-2 sm:px-5 sm:py-2 rounded-xl font-bold flex items-center gap-1.5 hover:brightness-105 active:scale-95 transition-all shadow-md text-xs"
               >
                 <span className="material-symbols-outlined text-[16px]">add_circle</span>
                 Add Expense
@@ -209,8 +209,26 @@ export default function NgoDashboard() {
             </div>
           </header>
 
+          {/* Mobile Tab Switcher */}
+          <div className="md:hidden flex items-center gap-2 overflow-x-auto px-margin-mobile py-3.5 bg-surface-container-low border-b border-outline-variant/30 scrollbar-none">
+            {menuItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  activeTab === item.id
+                    ? 'bg-primary text-white'
+                    : 'bg-white text-on-surface-variant border border-outline-variant/30'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[16px]">{item.icon}</span>
+                {item.label}
+              </button>
+            ))}
+          </div>
+
           {/* Tab content wrapper */}
-          <div className="p-margin-desktop max-w-[1280px] mx-auto w-full space-y-gutter">
+          <div className="p-margin-mobile md:p-margin-desktop max-w-[1280px] mx-auto w-full space-y-gutter">
             
             {success && (
               <div className="flex items-center gap-2.5 rounded-xl bg-primary-fixed/30 p-3.5 border border-primary/20 text-xs text-primary font-semibold">

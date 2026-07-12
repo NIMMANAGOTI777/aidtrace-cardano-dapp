@@ -27,7 +27,7 @@ export default function DonorDashboard() {
     <>
       <Navbar />
 
-      <main className="max-w-[1280px] mx-auto px-margin-desktop py-12 min-h-screen bg-background">
+      <main className="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-desktop py-12 min-h-screen bg-background">
         {/* Header & Welcome */}
         <header className="mb-12">
           <h1 className="font-display-lg text-display-lg-mobile md:text-4xl text-primary font-black mb-2">
@@ -40,7 +40,7 @@ export default function DonorDashboard() {
 
         {/* Stats Bento Grid */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-12">
-          <div className="bg-surface-container-lowest border border-outline-variant/40 p-8 rounded-xl shadow-sm hover:border-primary transition-colors">
+          <div className="bg-surface-container-lowest border border-outline-variant/40 p-5 md:p-8 rounded-xl shadow-sm hover:border-primary transition-colors">
             <div className="flex justify-between items-start mb-4">
               <span className="material-symbols-outlined text-primary text-3xl">account_balance_wallet</span>
               <span className="font-label-mono text-xs text-primary bg-primary-fixed px-3 py-1 rounded-full font-bold uppercase">
@@ -53,7 +53,7 @@ export default function DonorDashboard() {
             <p className="text-xs text-on-surface-variant">Across {myDonations.length} contributions</p>
           </div>
 
-          <div className="bg-surface-container-lowest border border-outline-variant/40 p-8 rounded-xl shadow-sm hover:border-primary transition-colors">
+          <div className="bg-surface-container-lowest border border-outline-variant/40 p-5 md:p-8 rounded-xl shadow-sm hover:border-primary transition-colors">
             <div className="flex justify-between items-start mb-4">
               <span className="material-symbols-outlined text-primary text-3xl">diversity_1</span>
               <span className="font-label-mono text-xs text-primary bg-primary-fixed px-3 py-1 rounded-full font-bold uppercase">
@@ -66,7 +66,7 @@ export default function DonorDashboard() {
             <p className="text-xs text-on-surface-variant">Verified outcome records</p>
           </div>
 
-          <div className="bg-surface-container-lowest border border-outline-variant/40 p-8 rounded-xl shadow-sm hover:border-primary transition-colors relative overflow-hidden">
+          <div className="bg-surface-container-lowest border border-outline-variant/40 p-5 md:p-8 rounded-xl shadow-sm hover:border-primary transition-colors relative overflow-hidden">
             <div className="relative z-10">
               <div className="flex justify-between items-start mb-4">
                 <span className="material-symbols-outlined text-primary text-3xl">verified</span>

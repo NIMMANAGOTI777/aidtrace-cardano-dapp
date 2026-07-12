@@ -135,7 +135,7 @@ export default function AddExpense() {
             {/* Left: Form Fields */}
             <div className="lg:col-span-2 space-y-gutter">
               
-              <div className="bg-white border border-outline-variant/30 p-8 rounded-xl shadow-sm space-y-6">
+              <div className="bg-white border border-outline-variant/30 p-5 md:p-8 rounded-xl shadow-sm space-y-6">
                 
                 {/* Campaign & Category Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-bold text-on-surface-variant">
@@ -245,7 +245,7 @@ export default function AddExpense() {
               </div>
 
               {/* Upload Proof Box */}
-              <div className="bg-white border border-outline-variant/30 p-8 rounded-xl shadow-sm">
+              <div className="bg-white border border-outline-variant/30 p-5 md:p-8 rounded-xl shadow-sm">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-2">
                     <span className="material-symbols-outlined text-primary text-xl">description</span>
@@ -302,7 +302,7 @@ export default function AddExpense() {
 
             {/* Right Panel: Cardano Context & Actions */}
             <div className="space-y-6">
-              <div className="bg-primary text-on-primary p-8 rounded-xl shadow-lg relative overflow-hidden">
+              <div className="bg-primary text-on-primary p-5 md:p-8 rounded-xl shadow-lg relative overflow-hidden">
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-4">
                     <span className="material-symbols-outlined text-primary-fixed">lock</span>

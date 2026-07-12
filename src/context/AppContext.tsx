@@ -136,7 +136,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const session = await cardanoService.connectWallet(name);
       setWallet(session);
-      setSuccess(`Connected Cardano Wallet: ${name}`);
+      const networkCheck = cardanoService.validatePreprodNetwork(session);
+      if (!networkCheck.valid) {
+        setError(networkCheck.error || 'Connected, but wrong network! Please switch your wallet to Preprod.');
+      } else {
+        setSuccess(`Connected Cardano Wallet: ${name}`);
+      }
       setIsLoading(false);
       return true;
     } catch (err: any) {
@@ -178,6 +183,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     
     if (!wallet || !wallet.connected) {
       setError('Please connect your Cardano Wallet first.');
+      setIsLoading(false);
+      return null;
+    }
+
+    // Validate network before allowing donation (Preprod only)
+    const networkCheck = cardanoService.validatePreprodNetwork(wallet);
+    if (!networkCheck.valid) {
+      setError(networkCheck.error || 'Wrong network! Please switch your wallet network to Preprod.');
       setIsLoading(false);
       return null;
     }

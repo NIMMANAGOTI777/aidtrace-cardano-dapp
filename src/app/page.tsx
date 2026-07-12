@@ -22,7 +22,7 @@ export default function LandingPage() {
       
       <main className="bg-background text-on-surface font-body-base overflow-x-hidden min-h-screen">
         {/* Hero Section */}
-        <section className="relative py-20 lg:py-28 px-margin-desktop max-w-[1280px] mx-auto w-full grid md:grid-cols-2 gap-12 items-center">
+        <section className="relative py-12 lg:py-28 px-margin-mobile md:px-margin-desktop max-w-[1280px] mx-auto w-full grid md:grid-cols-2 gap-12 items-center">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary-fixed text-on-primary-fixed rounded-full mb-6 font-label-mono text-label-mono text-xs">
               <span className="material-symbols-outlined text-[18px]">verified</span>
@@ -101,23 +101,23 @@ export default function LandingPage() {
 
         {/* Stats Dashboard */}
         <section className="py-12 bg-primary">
-          <div className="px-margin-desktop max-w-[1280px] mx-auto">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter text-on-primary">
-              <div className="text-center md:text-left border-r border-on-primary-container/20 last:border-0">
-                <p className="font-label-mono text-label-mono opacity-80 text-xs mb-2">Total Donations</p>
-                <p className="font-display-lg text-3xl lg:text-4xl font-extrabold">₹{stats.totalRaised.toLocaleString('en-IN')}</p>
+          <div className="px-margin-mobile md:px-margin-desktop max-w-[1280px] mx-auto">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-gutter text-on-primary">
+              <div className="text-center md:text-left md:border-r md:border-on-primary-container/20">
+                <p className="font-label-mono text-label-mono opacity-80 text-[10px] sm:text-xs mb-2">Total Donations</p>
+                <p className="font-display-lg text-2xl lg:text-4xl font-extrabold">₹{stats.totalRaised.toLocaleString('en-IN')}</p>
               </div>
-              <div className="text-center md:text-left border-r border-on-primary-container/20 last:border-0">
-                <p className="font-label-mono text-label-mono opacity-80 text-xs mb-2">Verified Campaigns</p>
-                <p className="font-display-lg text-3xl lg:text-4xl font-extrabold">{stats.totalCampaigns}</p>
+              <div className="text-center md:text-left md:border-r md:border-on-primary-container/20">
+                <p className="font-label-mono text-label-mono opacity-80 text-[10px] sm:text-xs mb-2">Verified Campaigns</p>
+                <p className="font-display-lg text-2xl lg:text-4xl font-extrabold">{stats.totalCampaigns}</p>
               </div>
-              <div className="text-center md:text-left border-r border-on-primary-container/20 last:border-0">
-                <p className="font-label-mono text-label-mono opacity-80 text-xs mb-2">Verified Expenses</p>
-                <p className="font-display-lg text-3xl lg:text-4xl font-extrabold">{stats.utilizationPercentage}%</p>
+              <div className="text-center md:text-left md:border-r md:border-on-primary-container/20">
+                <p className="font-label-mono text-label-mono opacity-80 text-[10px] sm:text-xs mb-2">Verified Expenses</p>
+                <p className="font-display-lg text-2xl lg:text-4xl font-extrabold">{stats.utilizationPercentage}%</p>
               </div>
               <div className="text-center md:text-left">
-                <p className="font-label-mono text-label-mono opacity-80 text-xs mb-2">Total Donors</p>
-                <p className="font-display-lg text-3xl lg:text-4xl font-extrabold">{stats.totalDonors}</p>
+                <p className="font-label-mono text-label-mono opacity-80 text-[10px] sm:text-xs mb-2">Total Donors</p>
+                <p className="font-display-lg text-2xl lg:text-4xl font-extrabold">{stats.totalDonors}</p>
               </div>
             </div>
           </div>
@@ -125,7 +125,7 @@ export default function LandingPage() {
 
         {/* Featured Campaigns */}
         <section className="py-24 bg-surface-container-low/30 border-b border-outline-variant/30">
-          <div className="px-margin-desktop max-w-[1280px] mx-auto">
+          <div className="px-margin-mobile md:px-margin-desktop max-w-[1280px] mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
               <div>
                 <h2 className="font-display-lg text-display-lg-mobile md:text-4xl text-primary font-black mb-4">Urgent Campaigns</h2>
@@ -214,7 +214,7 @@ export default function LandingPage() {
         </section>
 
         {/* Workflow Section */}
-        <section className="py-24 px-margin-desktop max-w-[1280px] mx-auto w-full">
+        <section className="py-16 md:py-24 px-margin-mobile md:px-margin-desktop max-w-[1280px] mx-auto w-full">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="font-display-lg text-display-lg-mobile md:text-4xl text-primary font-black mb-4">How AidTrace Works</h2>
             <p className="text-on-surface-variant">Bridging Web3 Cardano architecture with direct, audited field operations for verified transparency.</p>

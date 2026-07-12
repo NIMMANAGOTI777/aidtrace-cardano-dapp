@@ -67,7 +67,7 @@ export default function CampaignImpactReport() {
         <section className="mb-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Total Funds */}
-            <div className="glass-card p-8 rounded-xl flex flex-col justify-between">
+            <div className="glass-card p-5 md:p-8 rounded-xl flex flex-col justify-between">
               <div>
                 <span className="text-xs font-label-mono text-on-surface-variant uppercase tracking-wider font-bold">Total Funds Utilized</span>
                 <div className="text-3xl font-black text-primary mt-2">
@@ -81,7 +81,7 @@ export default function CampaignImpactReport() {
             </div>
 
             {/* Beneficiaries */}
-            <div className="glass-card p-8 rounded-xl bg-primary-fixed/10 border border-primary-fixed/20">
+            <div className="glass-card p-5 md:p-8 rounded-xl bg-primary-fixed/10 border border-primary-fixed/20">
               <span className="text-xs font-label-mono text-on-surface-variant uppercase tracking-wider font-bold">Lives Impacted</span>
               <div className="text-3xl font-black text-primary mt-2">
                 {activeReport.beneficiaries}+
@@ -92,7 +92,7 @@ export default function CampaignImpactReport() {
             </div>
 
             {/* Cardano Seal */}
-            <div className="glass-card p-8 rounded-xl border border-outline-variant/30 flex flex-col items-center justify-center text-center">
+            <div className="glass-card p-5 md:p-8 rounded-xl border border-outline-variant/30 flex flex-col items-center justify-center text-center">
               <span className="material-symbols-outlined text-primary text-5xl mb-3" style={{ fontVariationSettings: "'FILL' 1" }}>
                 verified_user
               </span>

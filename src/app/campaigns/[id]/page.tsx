@@ -58,7 +58,7 @@ export default function CampaignDetail() {
       <main className="bg-background text-on-surface font-body-base min-h-screen">
         {/* Hero Section */}
         <section className="relative w-full overflow-hidden bg-surface-container-lowest border-b border-outline-variant/30">
-          <div className="max-w-[1280px] mx-auto px-margin-desktop py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-2 gap-gutter items-center">
+          <div className="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-desktop py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-2 gap-gutter items-center">
             
             <div className="order-2 lg:order-1 space-y-8">
               <div className="space-y-4">
@@ -168,7 +168,7 @@ export default function CampaignDetail() {
         </section>
 
         {/* Main Content Details Grid */}
-        <section className="max-w-[1280px] mx-auto px-margin-desktop py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+        <section className="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter">
           
           {/* Left Column: Details, Allocations, Expenditures */}
           <div className="lg:col-span-8 space-y-16">
@@ -228,7 +228,7 @@ export default function CampaignDetail() {
                 </span>
               </div>
               
-              <div className="overflow-hidden border border-outline-variant/30 rounded-2xl bg-white shadow-sm">
+              <div className="border border-outline-variant/30 rounded-2xl bg-white shadow-sm overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-surface-container-low font-label-mono text-[10px] uppercase text-on-surface-variant">
                     <tr>
@@ -295,7 +295,7 @@ export default function CampaignDetail() {
 
           {/* Right Column: Transparency Timeline Activity Sidebar */}
           <aside className="lg:col-span-4 space-y-8">
-            <div className="bg-surface-container-low/50 rounded-3xl p-8 border border-outline-variant/30 sticky top-28">
+            <div className="bg-surface-container-low/50 rounded-3xl p-5 md:p-8 border border-outline-variant/30 sticky top-28">
               <h3 className="font-headline-md text-lg font-bold text-primary mb-8 flex items-center gap-3">
                 <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>
                   timeline
