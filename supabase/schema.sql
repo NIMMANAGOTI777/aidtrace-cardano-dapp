@@ -47,6 +47,7 @@ CREATE TABLE donations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     campaign_id UUID NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
     donor_id UUID REFERENCES profiles(id) ON DELETE SET NULL, -- Can be null for guest/anonymous donations
+    donor_name TEXT NOT NULL DEFAULT 'Anonymous Donor',
     amount NUMERIC NOT NULL CHECK (amount > 0),
     tx_hash TEXT NOT NULL, -- Cardano transaction hash
     status donation_status DEFAULT 'confirmed' NOT NULL,
@@ -93,9 +94,11 @@ CREATE TABLE impact_reports (
     campaign_id UUID NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
     total_funds NUMERIC NOT NULL,
     spent_funds NUMERIC NOT NULL,
-    beneficiary_summary TEXT NOT NULL, -- e.g., "100 students provided with kits"
+    beneficiaries INTEGER NOT NULL DEFAULT 0,
     summary TEXT NOT NULL,
     share_count INTEGER DEFAULT 0 NOT NULL,
+    outcomes TEXT[] DEFAULT '{}'::TEXT[],
+    gallery TEXT[] DEFAULT '{}'::TEXT[],
     created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
 
@@ -103,9 +106,11 @@ CREATE TABLE impact_reports (
 CREATE TABLE blockchain_transactions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tx_hash TEXT UNIQUE NOT NULL,
-    type TEXT NOT NULL, -- 'donation', 'expense_anchor', 'verification_anchor'
+    type TEXT NOT NULL, -- 'donation', 'expense_anchor', 'ngo_verification'
     status TEXT DEFAULT 'confirmed' NOT NULL,
-    details_json JSONB,
+    details TEXT NOT NULL,
+    amount_inr NUMERIC,
+    amount_ada NUMERIC,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
 
