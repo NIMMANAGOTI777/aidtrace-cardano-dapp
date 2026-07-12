@@ -5,10 +5,12 @@ import Link from 'next/link';
 import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 import DonationModal from '../components/DonationModal';
+import ShowcaseDemo from '../components/ShowcaseDemo';
 
 export default function LandingPage() {
   const { campaigns, txs, stats } = useApp();
   const [selectedCampaign, setSelectedCampaign] = useState<{ id: string; title: string; ngoName: string } | null>(null);
+  const [showDemo, setShowDemo] = useState(false);
 
   // Featured / Urgent campaigns
   const featuredCampaigns = campaigns.slice(0, 3);
@@ -50,6 +52,19 @@ export default function LandingPage() {
                 Start a Campaign
               </Link>
             </div>
+
+            {/* Demo CTA */}
+            <button
+              type="button"
+              onClick={() => setShowDemo(true)}
+              className="mt-4 inline-flex items-center gap-2.5 px-6 py-3 rounded-xl border-2 border-dashed border-primary/40 text-primary font-bold hover:border-primary hover:bg-primary/5 transition-all duration-200 group"
+            >
+              <span className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>play_arrow</span>
+              </span>
+              See How AidTrace Works
+              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded-full">LIVE DEMO</span>
+            </button>
           </div>
           
           {/* Live Feed Container */}
@@ -254,6 +269,8 @@ export default function LandingPage() {
           onClose={() => setSelectedCampaign(null)}
         />
       )}
+
+      {showDemo && <ShowcaseDemo onClose={() => setShowDemo(false)} />}
     </>
   );
 }

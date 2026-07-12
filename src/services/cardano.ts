@@ -4,6 +4,9 @@ import { BrowserWallet, Transaction, BlockfrostProvider } from '@meshsdk/core';
 
 export interface CardanoWallet {
   name: string;
+  // The exact key in window.cardano (e.g. 'lace', 'nami', 'eternl').
+  // BrowserWallet.enable() needs this exact lowercase key.
+  cip30Key: string;
   icon: string;
   apiVersion?: string;
   isMock: boolean;
@@ -21,97 +24,131 @@ export interface WalletSession {
 }
 
 const MOCK_WALLETS: CardanoWallet[] = [
-  { name: 'Nami (Simulated)', icon: '🌊', isMock: true },
-  { name: 'Eternl (Simulated)', icon: '⚡', isMock: true },
-  { name: 'Lace (Simulated)', icon: '🌀', isMock: true }
+  { name: 'Nami (Simulated)',   cip30Key: '__mock_nami',   icon: '🌊', isMock: true },
+  { name: 'Eternl (Simulated)', cip30Key: '__mock_eternl', icon: '⚡', isMock: true },
+  { name: 'Lace (Simulated)',   cip30Key: '__mock_lace',   icon: '🌀', isMock: true }
 ];
 
 export const cardanoService = {
-  // Get available wallets
+  // Get available wallets — detects all CIP-30 injected wallets.
+  // Returns both real detected wallets and simulated fallbacks.
   getAvailableWallets: (): CardanoWallet[] => {
     const list: CardanoWallet[] = [];
-    
-    // Check for injected cardano wallets in the browser
+
     if (typeof window !== 'undefined' && (window as any).cardano) {
       const injected = (window as any).cardano;
+      console.log('[AidTrace] window.cardano detected. Keys:', Object.keys(injected));
+      console.log('[AidTrace] window.cardano.lace =', injected.lace);
+
       Object.keys(injected).forEach(key => {
-        // e.g. nami, eternl, yoroi, lace
-        if (injected[key] && injected[key].name) {
-          const name = injected[key].name.charAt(0).toUpperCase() + injected[key].name.slice(1);
-          const alreadyExists = list.some(w => w.name.toLowerCase() === name.toLowerCase());
+        const entry = injected[key];
+        // A valid CIP-30 wallet must have at least an .enable() method
+        if (entry && typeof entry.enable === 'function') {
+          // Display name: prefer the wallet's self-reported name, fallback to key
+          const displayName = entry.name
+            ? (entry.name.charAt(0).toUpperCase() + entry.name.slice(1))
+            : key.charAt(0).toUpperCase() + key.slice(1);
+          const alreadyExists = list.some(w => w.cip30Key === key);
           if (!alreadyExists) {
             list.push({
-              name,
-              icon: injected[key].icon || '🪙',
-              apiVersion: injected[key].apiVersion,
+              name: displayName,
+              cip30Key: key,           // EXACT key for window.cardano[key]
+              icon: entry.icon || '🪙',
+              apiVersion: entry.apiVersion,
               isMock: false
             });
           }
         }
       });
-
-      // Explicitly check for window.cardano.lace to satisfy direct detection requirements
-      if (injected.lace && !list.some(w => w.name.toLowerCase() === 'lace')) {
-        list.push({
-          name: injected.lace.name || 'Lace',
-          icon: injected.lace.icon || '🌀',
-          apiVersion: injected.lace.apiVersion,
-          isMock: false
-        });
-      }
     }
 
-    // Always include simulated wallets for demo / review ease
+    // Always append simulated wallets so demo mode works without extension
     return [...list, ...MOCK_WALLETS];
   },
 
-  // Connect wallet
-  connectWallet: async (walletName: string): Promise<WalletSession> => {
-    const isMock = walletName.includes('Simulated');
-    
+  // Connect to a wallet by its CIP-30 key (or a mock wallet)
+  connectWallet: async (cip30Key: string): Promise<WalletSession> => {
+    const isMock = cip30Key.startsWith('__mock_');
+    const displayName = cip30Key.replace('__mock_', '').charAt(0).toUpperCase() +
+      cip30Key.replace('__mock_', '').slice(1);
+
     if (isMock) {
-      // Artificial delay to simulate connection handshake
+      console.log('[AidTrace] Using simulated/demo wallet for key:', cip30Key);
       await new Promise(resolve => setTimeout(resolve, 800));
       return {
         connected: true,
-        walletName,
-        address: `addr_test1q${walletName.substring(0,3).toLowerCase()}...${Math.random().toString(36).substr(2, 6)}`,
-        balanceAda: 4850, // Mock ADA balance
+        walletName: displayName + ' (Simulated)',
+        address: `addr_test1q${displayName.substring(0,3).toLowerCase()}x${Math.random().toString(36).substr(2, 6)}`,
+        balanceAda: 4850,
         isMock: true,
         isValidNetwork: true
       };
     }
 
-    // Real wallet connection using Mesh SDK BrowserWallet
+    // --- Real CIP-30 wallet connection via MeshJS BrowserWallet ---
+    console.log('[AidTrace] Attempting real wallet connect. cip30Key:', cip30Key);
+    console.log('[AidTrace] window.cardano entry:', (window as any)?.cardano?.[cip30Key]);
+
+    // Pre-check: confirm window.cardano[key] exists before calling Mesh
+    const injectedEntry = (window as any)?.cardano?.[cip30Key];
+    if (!injectedEntry || typeof injectedEntry.enable !== 'function') {
+      const allKeys = Object.keys((window as any)?.cardano ?? {});
+      console.error('[AidTrace] CIP-30 wallet not found. Looking for key:', cip30Key, '. Available keys:', allKeys);
+      throw new Error(
+        `Wallet "${cip30Key}" is not detected in window.cardano. ` +
+        `Make sure the ${cip30Key} extension is installed and enabled in Chrome. ` +
+        `Detected wallets: [${allKeys.join(', ')}]`
+      );
+    }
+
     try {
-      const walletInstance = await BrowserWallet.enable(walletName.toLowerCase(), [{ cip: 142 }]);
+      // IMPORTANT: BrowserWallet.enable(name) calls window.cardano[name].enable()
+      // Do NOT pass CIP-142 extension here — Lace does not support it and it causes an error.
+      // Use the standard CIP-30 API without extensions.
+      console.log('[AidTrace] Calling BrowserWallet.enable("' + cip30Key + '")');
+      const walletInstance = await BrowserWallet.enable(cip30Key);
+      console.log('[AidTrace] BrowserWallet.enable succeeded:', walletInstance);
+
       const addresses = await walletInstance.getUsedAddresses();
+      console.log('[AidTrace] Used addresses:', addresses);
       const address = addresses.length > 0 ? addresses[0] : await walletInstance.getChangeAddress();
+      console.log('[AidTrace] Selected address:', address);
+
       const balanceLovelace = await walletInstance.getLovelace();
       const balanceAda = parseFloat(balanceLovelace) / 1000000;
-      const networkId = await walletInstance.getNetworkId();
+      console.log('[AidTrace] Balance (ADA):', balanceAda);
 
-      // Retrieve network magic via CIP-142 if available
+      const networkId = await walletInstance.getNetworkId();
+      console.log('[AidTrace] Network ID:', networkId, '(0=testnet, 1=mainnet)');
+
+      // Attempt CIP-142 network magic (optional — only some wallets support this)
       let networkMagic: number | undefined = undefined;
       const rawApi = (walletInstance as any)._walletInstance;
-      if (rawApi && rawApi.cip142) {
+      if (rawApi?.cip142) {
         try {
           networkMagic = await rawApi.cip142.getNetworkMagic();
+          console.log('[AidTrace] CIP-142 Network Magic:', networkMagic, '(1=preprod, 2=preview)');
         } catch (cipErr) {
-          console.warn('CIP-142 network magic check failed or not supported:', cipErr);
+          console.warn('[AidTrace] CIP-142 not supported by this wallet (non-critical):', cipErr);
         }
       }
 
-      // Preprod network validation:
-      // - networkId must be 0 (Testnet)
-      // - address must start with 'addr_test1' (Testnet prefix)
-      // - networkMagic must be 1 if retrieved.
+      // Preprod validation:
+      // networkId 0 + addr_test1 prefix = Preprod or Preview testnet
+      // networkMagic 1 = Preprod specifically (if available)
       let isValidNetwork = false;
       if (networkId === 0 && address.startsWith('addr_test1')) {
         if (networkMagic === undefined || networkMagic === 1) {
           isValidNetwork = true;
         }
       }
+      console.log('[AidTrace] Network valid for Preprod:', isValidNetwork);
+
+      // Find display name from wallet's self-reported name
+      const walletName = (window as any)?.cardano?.[cip30Key]?.name
+        ? ((window as any).cardano[cip30Key].name.charAt(0).toUpperCase() +
+           (window as any).cardano[cip30Key].name.slice(1))
+        : cip30Key.charAt(0).toUpperCase() + cip30Key.slice(1);
 
       return {
         connected: true,
@@ -124,8 +161,13 @@ export const cardanoService = {
         isValidNetwork
       };
     } catch (err: any) {
-      console.error('Mesh SDK Wallet connection error:', err);
-      throw new Error(`Failed to connect to ${walletName}. Make sure it is installed and unlocked.`);
+      // Surface the REAL error — do not hide it behind a generic message
+      const rawMsg: string = err?.message || String(err);
+      console.error('[AidTrace] BrowserWallet.enable() error for key "' + cip30Key + '":', err);
+      throw new Error(
+        `Lace wallet connection failed: ${rawMsg}. ` +
+        `Make sure Lace is unlocked, set to Preprod network, and has approved this site.`
+      );
     }
   },
 

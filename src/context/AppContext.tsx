@@ -34,6 +34,10 @@ interface AppContextType {
   // Wallet
   connectCardanoWallet: (name: string) => Promise<boolean>;
   disconnectCardanoWallet: () => void;
+  // Allow Navbar to set wallet session directly after a native CIP-30 enable() call
+  setWalletDirect: (session: WalletSession) => void;
+  setErrorDirect: (msg: string | null) => void;
+  setSuccessDirect: (msg: string | null) => void;
   
   // Campaign actions
   addNewCampaign: (campaign: Omit<Campaign, 'id' | 'ngoId' | 'raisedAmount' | 'status' | 'createdAt' | 'ngoName' | 'ngoVerified'>) => void;
@@ -154,6 +158,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const disconnectCardanoWallet = () => {
     setWallet(null);
     setSuccess('Wallet disconnected');
+  };
+
+  // Direct setters — used by Navbar when it performs the native CIP-30 enable() itself
+  const setWalletDirect = (session: WalletSession) => {
+    setWallet(session);
+  };
+  const setErrorDirect = (msg: string | null) => {
+    setError(msg);
+  };
+  const setSuccessDirect = (msg: string | null) => {
+    setSuccess(msg);
   };
 
   const addNewCampaign = async (campaign: Omit<Campaign, 'id' | 'ngoId' | 'raisedAmount' | 'status' | 'createdAt' | 'ngoName' | 'ngoVerified'>) => {
@@ -337,6 +352,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         logout,
         connectCardanoWallet,
         disconnectCardanoWallet,
+        setWalletDirect,
+        setErrorDirect,
+        setSuccessDirect,
         addNewCampaign,
         donateToCampaign,
         recordNGOExpense,
